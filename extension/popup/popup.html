@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tab Number Styler</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main>
+      <div>
+        <p class="name">Tab Number Styler</p>
+        <p id="mode-label" class="mode-label"></p>
+      </div>
+      <label class="toggle-row">
+        <span>显示标签编号</span>
+        <input id="enabled" type="checkbox">
+      </label>
+      <button id="open-options" type="button">自定义样式</button>
+      <p class="hint">快捷开关：Alt + N</p>
+    </main>
+    <script src="../shared.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tab Number Styler 设置</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main class="page-shell">
+      <header>
+        <p class="eyebrow">TAB NUMBER STYLER</p>
+        <h1>标签编号设置</h1>
+        <p class="intro">让标签编号与 Command/Ctrl + 1–9 快捷键保持一致。</p>
+      </header>
+
+      <section class="preview-card" aria-labelledby="preview-heading">
+        <div>
+          <span class="section-label" id="preview-heading">实时预览</span>
+          <div class="mock-tab">
+            <span id="badge-preview" class="badge-preview" hidden>2</span>
+            <span id="title-preview">② NodeSeek</span>
+            <span class="close-icon">×</span>
+          </div>
+        </div>
+        <label class="switch-row">
+          <span>启用编号</span>
+          <input id="enabled" type="checkbox">
+        </label>
+      </section>
+
+      <form id="settings-form">
+        <section class="settings-card">
+          <h2>显示方式</h2>
+          <div class="mode-grid">
+            <label class="mode-option">
+              <input type="radio" name="mode" value="title">
+              <span>
+                <strong>标题前缀</strong>
+                <small>最接近浏览器原生标题，支持多种字符形式。</small>
+              </span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="mode" value="badge">
+              <span>
+                <strong>图标徽章</strong>
+                <small>用编号替换网页图标，可自定义颜色和字号。</small>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <h2>数字形式</h2>
+          <div class="form-grid">
+            <label>
+              <span>预设</span>
+              <select id="preset">
+                <option value="arabic">1 2 3 4 5 6 7 8 9</option>
+                <option value="chinese">一 二 三 四 五 六 七 八 九</option>
+                <option value="circled">① ② ③ ④ ⑤ ⑥ ⑦ ⑧ ⑨</option>
+                <option value="darkCircled">❶ ❷ ❸ ❹ ❺ ❻ ❼ ❽ ❾</option>
+                <option value="custom">自定义</option>
+              </select>
+            </label>
+            <label id="custom-symbols-row" class="full-width" hidden>
+              <span>自定义 1–9（使用逗号分隔）</span>
+              <input id="custom-symbols" type="text" placeholder="壹, 贰, 叁, 肆, 伍, 陆, 柒, 捌, 玖">
+            </label>
+            <label>
+              <span>数字前文字</span>
+              <input id="before" type="text" maxlength="8" placeholder="例如 [">
+            </label>
+            <label>
+              <span>数字后文字</span>
+              <input id="after" type="text" maxlength="8" placeholder="例如 ] + 空格">
+            </label>
+          </div>
+        </section>
+
+        <fieldset id="badge-settings" class="settings-card">
+          <legend>图标徽章样式</legend>
+          <p class="field-note">这些设置仅在“图标徽章”模式生效。</p>
+          <div class="form-grid">
+            <label>
+              <span>文字颜色</span>
+              <input id="badge-text-color" type="color">
+            </label>
+            <label>
+              <span>背景颜色</span>
+              <input id="badge-background-color" type="color">
+            </label>
+            <label>
+              <span>字号 <output id="font-size-output"></output></span>
+              <input id="badge-font-size" type="range" min="10" max="28" step="1">
+            </label>
+            <label>
+              <span>形状</span>
+              <select id="badge-shape">
+                <option value="circle">圆形</option>
+                <option value="rounded">圆角方形</option>
+                <option value="square">方形</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <span id="save-status" role="status" aria-live="polite"></span>
+          <button type="submit">保存设置</button>
+        </div>
+      </form>
+
+      <p class="footnote">说明：浏览器不允许扩展单独修改标签标题中文字的颜色和字号，因此这些选项通过图标徽章模式实现。</p>
+    </main>
+
+    <script src="../shared.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>
