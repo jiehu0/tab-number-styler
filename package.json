@@ -1,6 +1,6 @@
 {
   "name": "tab-number-styler",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Customizable tab shortcut number markers for Chromium browsers.",
   "scripts": {

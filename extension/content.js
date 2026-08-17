@@ -10,6 +10,9 @@ let lastAppliedTitle = "";
 let applyingTitle = false;
 let titleObserver;
 let badgeLink;
+let badgeObserverSuppressed = false;
+let badgeObserverReleaseTimer;
+const originalIconAttributes = new Map();
 
 function captureBaseTitle() {
   const title = document.title;
@@ -56,6 +59,13 @@ function ensureTitleObserver() {
   }
 
   titleObserver = new MutationObserver(() => {
+    if (currentSettings?.mode === "badge" && currentSettings.enabled && currentNumber != null) {
+      if (!badgeObserverSuppressed) {
+        applyBadge();
+      }
+      return;
+    }
+
     if (applyingTitle || currentSettings?.mode !== "title" || currentNumber == null) {
       return;
     }
@@ -68,7 +78,9 @@ function ensureTitleObserver() {
   titleObserver.observe(document.head, {
     childList: true,
     subtree: true,
-    characterData: true
+    characterData: true,
+    attributes: true,
+    attributeFilter: ["href", "rel", "sizes", "type"]
   });
 }
 
@@ -107,24 +119,73 @@ function drawBadge(settings, number) {
   return canvas.toDataURL("image/png");
 }
 
+function suppressBadgeObserver() {
+  badgeObserverSuppressed = true;
+  clearTimeout(badgeObserverReleaseTimer);
+  badgeObserverReleaseTimer = setTimeout(() => {
+    badgeObserverSuppressed = false;
+  }, 0);
+}
+
+function rememberIcon(link) {
+  if (originalIconAttributes.has(link)) {
+    return;
+  }
+
+  originalIconAttributes.set(link, {
+    href: link.getAttribute("href"),
+    type: link.getAttribute("type"),
+    sizes: link.getAttribute("sizes")
+  });
+}
+
+function restoreAttribute(element, name, value) {
+  if (value == null) {
+    element.removeAttribute(name);
+  } else {
+    element.setAttribute(name, value);
+  }
+}
+
 function removeBadge() {
-  badgeLink?.remove();
+  suppressBadgeObserver();
+
+  for (const [link, attributes] of originalIconAttributes) {
+    if (!link.isConnected) {
+      continue;
+    }
+
+    restoreAttribute(link, "href", attributes.href);
+    restoreAttribute(link, "type", attributes.type);
+    restoreAttribute(link, "sizes", attributes.sizes);
+  }
+
+  originalIconAttributes.clear();
+  document.querySelectorAll('link[data-tab-number-styler="badge"]').forEach((link) => link.remove());
   badgeLink = undefined;
 }
 
 function applyBadge() {
   const href = drawBadge(currentSettings, currentNumber);
-  if (!href) {
+  if (!href || !document.head) {
     return;
   }
 
-  if (!badgeLink?.isConnected) {
-    if (!document.head) {
-      return;
-    }
+  suppressBadgeObserver();
 
+  const pageIcons = document.head.querySelectorAll('link[rel~="icon"]:not([data-tab-number-styler="badge"])');
+  for (const link of pageIcons) {
+    rememberIcon(link);
+    link.setAttribute("href", href);
+    link.setAttribute("type", "image/png");
+    link.setAttribute("sizes", "64x64");
+  }
+
+  if (!badgeLink?.isConnected) {
     badgeLink = document.createElement("link");
     badgeLink.rel = "icon";
+    badgeLink.type = "image/png";
+    badgeLink.sizes = "64x64";
     badgeLink.dataset.tabNumberStyler = "badge";
     document.head.append(badgeLink);
   }
